@@ -6,7 +6,7 @@
     }
   ],
   "name": "HR-Recruitment",
-  "namespace": "Techwize_HR",
+  "namespace": "Techwize_HR360",
   "sfdcLoginUrl": "https://login.salesforce.com",
   "sourceApiVersion": "68.0"
 }
