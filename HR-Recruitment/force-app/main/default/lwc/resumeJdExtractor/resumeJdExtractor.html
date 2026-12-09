@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title="Resume &amp; JD Text Extractor" icon-name="doctype:pdf">
+        <div class="extractor-container slds-p-around_medium slds-is-relative">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Extracting text..." size="medium" variant="brand"></lightning-spinner>
+            </template>
+
+            <template lwc:if={libsError}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                    <span>Failed to load parser libraries: {libsError}</span>
+                </div>
+            </template>
+
+            <div class="extractor-grid">
+                <!-- Resume Panel -->
+                <div class="upload-card">
+                    <div class="section-header">
+                        <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                        <h2 class="section-title">Candidate Resume</h2>
+                    </div>
+
+                    <lightning-input
+                        type="file"
+                        label="Upload Resume (.pdf, .docx)"
+                        accept=".pdf,.docx"
+                        onchange={handleResumeFileChange}
+                        disabled={isInputDisabled}>
+                    </lightning-input>
+
+                    <template lwc:if={resumeText}>
+                        <div class="status-bar">
+                            <span class="status-pill" title={resumeFileName}>
+                                {resumeFileName} ({resumeCharCount} chars)
+                            </span>
+                            <lightning-button
+                                label="Copy Resume"
+                                icon-name="utility:copy"
+                                variant="neutral"
+                                onclick={handleCopyResume}>
+                            </lightning-button>
+                        </div>
+                        <lightning-textarea
+                            class="extracted-textarea"
+                            label="Extracted Resume Text"
+                            value={resumeText}
+                            readonly>
+                        </lightning-textarea>
+                    </template>
+                </div>
+
+                <!-- Job Description Panel -->
+                <div class="upload-card">
+                    <div class="section-header">
+                        <lightning-icon icon-name="standard:work_order" size="small"></lightning-icon>
+                        <h2 class="section-title">Job Description</h2>
+                    </div>
+
+                    <lightning-input
+                        type="file"
+                        label="Upload Job Description (.pdf, .docx)"
+                        accept=".pdf,.docx"
+                        onchange={handleJdFileChange}
+                        disabled={isInputDisabled}>
+                    </lightning-input>
+
+                    <template lwc:if={jdText}>
+                        <div class="status-bar">
+                            <span class="status-pill" title={jdFileName}>
+                                {jdFileName} ({jdCharCount} chars)
+                            </span>
+                            <lightning-button
+                                label="Copy JD"
+                                icon-name="utility:copy"
+                                variant="neutral"
+                                onclick={handleCopyJd}>
+                            </lightning-button>
+                        </div>
+                        <lightning-textarea
+                            class="extracted-textarea"
+                            label="Extracted Job Description Text"
+                            value={jdText}
+                            readonly>
+                        </lightning-textarea>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>
