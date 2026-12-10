@@ -85,11 +85,15 @@ public with sharing class GeminiQuestionService
         {
             for (Object qo : (List<Object>) qObj)
             {
-                if (results.size() >= numQuestions) break;
+                if (results.size() >= numQuestions) {
+                    break;
+                }
                 if (qo instanceof Map<String, Object>)
                 {
                     String q = (String) ((Map<String, Object>) qo).get('question');
-                    if (String.isNotBlank(q)) results.add(q.trim());
+                    if (String.isNotBlank(q)) {
+                        results.add(q.trim());
+                    }
                 }
             }
         }
@@ -203,13 +207,23 @@ public with sharing class GeminiQuestionService
         try
         {
             Map<String, Object> err = (Map<String, Object>) ((Map<String, Object>) JSON.deserializeUntyped(res.getBody())).get('error');
-            if (err != null) apiMsg = (String) err.get('message');
+            if (err != null) {
+                apiMsg = (String) err.get('message');
+            }
         }
-        catch (Exception ignore) {}
+        catch (Exception ignore) {
+            System.debug('Ignore error');
+        }
 
-        if (code == 429) return 'Gemini rate/quota limit reached. Please wait a minute and try again.';
-        if (code == 400 || code == 403) return 'Gemini rejected the request (check API key / model name): ' + apiMsg;
-        if (code == 503 || code == 500) return 'Gemini is temporarily unavailable. Please try again shortly.';
+        if (code == 429) {
+            return 'Gemini rate/quota limit reached. Please wait a minute and try again.';
+        }
+        if (code == 400 || code == 403) {
+            return 'Gemini rejected the request (check API key / model name): ' + apiMsg;
+        }
+        if (code == 503 || code == 500) {
+            return 'Gemini is temporarily unavailable. Please try again shortly.';
+        }
         return 'Gemini error ' + code + ': ' + apiMsg;
     }
 }

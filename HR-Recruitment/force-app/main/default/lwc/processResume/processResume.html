@@ -1,0 +1,57 @@
+<template>
+    <div class="page-background">
+        <div class="overlay"></div>
+        <div class="center-container">
+            <lightning-card style="--slds-c-card-color-background: #87d1d2;" title="Upload Resume" icon-name="custom:custom63" class="custom-card">
+
+                <!-- Spinner -->
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Loading" size="medium" variant="brand"></lightning-spinner>
+                </template>
+
+                <!-- Form Section -->
+                <div class="form-container">
+
+                    <!-- Select Technology -->
+                    <lightning-combobox
+                        name="technology"
+                        label="Select Technology Name"
+                        placeholder="Select Technology Name"
+                        options={technologyOptions}
+                        value={selectedTechnology}
+                        onchange={handleTechnologyChange}
+                        required
+                        message-when-value-missing="Please select a Technology Name"
+                        class="custom-input">
+                    </lightning-combobox>
+
+                    <!-- Select Job Description -->
+                    <lightning-combobox
+                        name="jd"
+                        label="Select Job Description"
+                        placeholder="Select Job Description"
+                        options={filteredJdOptions}
+                        value={selectedJd}
+                        onchange={handleJdChange}
+                        disabled={disableJdDropdown}
+                        required
+                        message-when-value-missing="Please select a Job Description"
+                        class="custom-input">
+                    </lightning-combobox>
+
+                    <!-- Upload Resume -->
+                    <div class="upload-section">
+                        <lightning-file-upload
+                            label="Upload Resume File"
+                            name="fileUploader"
+                            accept=".pdf,.docx"
+                            onuploadfinished={handleFileUpload}
+                            disabled={isLoading}
+                            class="custom-file">
+                        </lightning-file-upload>
+                    </div>
+                </div>
+            </lightning-card>
+        </div>
+    </div>
+</template>

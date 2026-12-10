@@ -1,0 +1,79 @@
+/* Overall page layout */
+:host {
+    display: block;
+    height: 100%;
+}
+
+.page-background {
+    position: relative;
+    min-height: calc(100vh - 4rem);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: url("/resource/resumeQnABG");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+/* Center container to hold card */
+.center-container {
+    position: relative;
+    z-index: 2;
+    width: 90%;
+    max-width: 550px;
+}
+
+/* Card design */
+.custom-card {
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(15px);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.custom-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+}
+
+/* Inner form layout */
+.form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem;
+}
+
+/* Dropdown styling */
+.custom-input {
+    --slds-c-input-radius-border: 12px;
+}
+
+/* Upload box */
+.upload-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px dashed #2980b9;
+    border-radius: 15px;
+    padding: 1.5rem;
+    background: rgba(41, 128, 185, 0.05);
+    transition: all 0.3s ease-in-out;
+}
+
+.upload-section:hover {
+    background: rgba(41, 128, 185, 0.15);
+    border-color: #1b4f72;
+}
+
+/* Card title */
+lightning-card h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+    letter-spacing: 0.5px;
+}
