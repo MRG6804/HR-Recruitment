@@ -1,0 +1,38 @@
+:host {
+    display: block;
+    width: 100%;
+    --lwc-fontSize3: 0.9375rem;
+    --lwc-fontSize4: 1rem;
+    --lwc-fontSize5: 1.125rem;
+}
+.page {
+    width: 100%;
+    font-size: 0.9375rem;
+}
+.body-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+.meta-text {
+    font-size: 0.875rem;
+}
+.state-box {
+    min-height: 10rem;
+}
+.tab-nav {
+    align-items: center;
+    flex-wrap: wrap;
+}
+.tab-link {
+    display: flex;
+    align-items: center;
+}
+.tab-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.tab-status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+}

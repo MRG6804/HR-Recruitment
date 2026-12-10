@@ -1,0 +1,128 @@
+<template>
+    <div class="slds-var-p-around_medium">
+        <p class="body-text slds-text-color_weak slds-var-m-bottom_medium">
+            Candidates take the timed exam on a public page, without a Salesforce login. Choose which site in this org hosts that page.
+        </p>
+
+        <!-- Site Type (SLDS Visual Picker) -->
+        <fieldset class="slds-form-element slds-var-m-bottom_medium">
+            <legend class="slds-form-element__legend field-label slds-grid slds-grid_vertical-align-center">
+                <abbr class="slds-required" title="required">*</abbr>
+                <span>Site type</span>
+                <lightning-helptext content="Both options work. Pick the one your org already uses so guest access is easier to grant." class="slds-var-m-left_xx-small"></lightning-helptext>
+            </legend>
+            <div class="slds-form-element__control slds-grid slds-wrap slds-gutters_small slds-var-m-top_x-small">
+                <template for:each={typeTiles} for:item="t">
+                    <div key={t.id} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-var-m-bottom_small">
+                        <div class="slds-visual-picker slds-visual-picker_medium picker-full">
+                            <input type="radio" id={t.inputId} value={t.id} name="site-type" checked={t.isSelected} onchange={handleType} />
+                            <label for={t.inputId} class="picker-label">
+                                <span class="slds-visual-picker__figure slds-visual-picker__text picker-figure">
+                                    <span class="picker-title slds-show">{t.name}</span>
+                                </span>
+                                <span class="slds-icon_container slds-visual-picker__text-check">
+                                    <lightning-icon icon-name="utility:check" size="x-small" variant="inverse" alternative-text="Selected"></lightning-icon>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </fieldset>
+
+        <!-- Active Sites -->
+        <div class="slds-var-m-bottom_medium slds-is-relative">
+            <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-var-m-bottom_xx-small">
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <span class="field-label slds-var-m-right_none">
+                        <abbr class="slds-required" title="required">*</abbr> Active {typeLower} sites
+                    </span>
+                    <lightning-helptext content="Only active sites you have access to are listed. Inactive sites are hidden." class="slds-var-m-left_xx-small"></lightning-helptext>
+                </div>
+                <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh sites" title="Refresh sites" onclick={handleRefresh}></lightning-button-icon>
+            </div>
+
+            <template lwc:if={loading}>
+                <div class="slds-is-relative loading-box slds-box slds-theme_shade">
+                    <lightning-spinner alternative-text="Loading sites" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={hasSites}>
+                <div class="slds-box slds-theme_default">
+                    <lightning-radio-group
+                        name="activeSites"
+                        label="Select a site"
+                        variant="label-hidden"
+                        options={siteOptions}
+                        value={siteId}
+                        type="radio"
+                        onchange={handleSite}>
+                    </lightning-radio-group>
+                </div>
+            </template>
+
+            <template lwc:if={noSites}>
+                <div class="slds-box slds-theme_shade slds-text-align_center slds-var-p-around_medium">
+                    <lightning-icon icon-name="utility:info" size="small" alternative-text="Info"></lightning-icon>
+                    <h3 class="picker-title slds-var-m-top_x-small">No active sites found</h3>
+                    <template lwc:if={loadError}>
+                        <p class="sub-text slds-text-color_error slds-var-m-top_xx-small">{loadError}</p>
+                    </template>
+                    <p class="sub-text slds-text-color_weak slds-var-m-vertical_x-small">
+                        There is no active {typeLower} site in this org yet. Create and activate one, then refresh this list.
+                    </p>
+                    <lightning-button label="See the setup steps" onclick={openGuide}></lightning-button>
+                </div>
+            </template>
+        </div>
+
+        <!-- Setup Guide (Lightning Accordion) -->
+        <div class="slds-box slds-box_x-small slds-theme_shade slds-var-m-bottom_medium">
+            <lightning-accordion allow-multiple-sections-open active-section-name={activeGuideSections} onsectiontoggle={handleGuideToggle}>
+                <lightning-accordion-section name="guide" label={guideSectionLabel}>
+                    <ol class="slds-list_ordered slds-var-p-left_small">
+                        <template for:each={steps} for:item="s">
+                            <li key={s.n} class="slds-var-m-bottom_small">
+                                <p class="step-title">{s.title}</p>
+                                <p class="sub-text slds-text-color_weak">{s.body}</p>
+                            </li>
+                        </template>
+                    </ol>
+                </lightning-accordion-section>
+            </lightning-accordion>
+        </div>
+
+        <!-- Exam Page Path + URL Preview -->
+        <div class="slds-grid slds-wrap slds-gutters">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-var-m-bottom_small">
+                <lightning-input
+                    type="text"
+                    label="Exam page path"
+                    value={path}
+                    placeholder="/page-path"
+                    pattern="/\S+"
+                    message-when-pattern-mismatch="Enter a path that starts with '/', with no spaces."
+                    field-level-help="Auto-populated when you select a site. You can also adjust it if needed."
+                    required
+                    onchange={handlePath}>
+                </lightning-input>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-var-m-bottom_small">
+                <div class="slds-box slds-theme_shade">
+                    <div class="slds-grid slds-grid_vertical-align-center">
+                        <span class="slds-text-title_caps slds-text-color_weak">Final exam URL preview</span>
+                        <lightning-helptext content="This link will be sent to candidates to open the timed exam." class="slds-var-m-left_xx-small"></lightning-helptext>
+                    </div>
+                    <div class="slds-box slds-box_x-small slds-theme_default slds-var-m-vertical_x-small slds-text-font_monospace sub-text url-wrap">
+                        {urlText}
+                    </div>
+                    <div class="slds-grid slds-wrap">
+                        <lightning-button label={copyText} icon-name="utility:copy" onclick={handleCopy} disabled={noUrl}></lightning-button>
+                        <lightning-button class="slds-var-m-left_x-small" label="Open in new tab" icon-name="utility:new_window" icon-position="right" onclick={handleOpen} disabled={noUrl}></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

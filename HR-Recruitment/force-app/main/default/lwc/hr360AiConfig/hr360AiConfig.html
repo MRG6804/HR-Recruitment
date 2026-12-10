@@ -1,0 +1,128 @@
+<template>
+    <div class="slds-var-p-around_medium">
+        <!-- Provider Selection (SLDS Visual Picker) -->
+        <fieldset class="slds-form-element slds-var-m-bottom_medium">
+            <legend class="slds-form-element__legend field-label slds-grid slds-grid_vertical-align-center">
+                <abbr class="slds-required" title="required">*</abbr>
+                <span>Provider</span>
+                <lightning-helptext content="One provider per org. Switching providers later replaces the saved key." class="slds-var-m-left_xx-small"></lightning-helptext>
+            </legend>
+            <div class="slds-form-element__control slds-grid slds-wrap slds-gutters_small slds-var-m-top_x-small">
+                <template for:each={tiles} for:item="t">
+                    <div key={t.id} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-var-m-bottom_small">
+                        <div class="slds-visual-picker slds-visual-picker_medium picker-full">
+                            <input type="radio" id={t.inputId} value={t.id} name="ai-provider" checked={t.isSelected} onchange={handleProvider} />
+                            <label for={t.inputId} class="picker-label">
+                                <span class="slds-visual-picker__figure slds-visual-picker__text picker-figure">
+                                    <span class="slds-grid slds-grid_vertical-align-center">
+                                        <lightning-icon icon-name="utility:einstein" size="small" alternative-text={t.name} class="slds-var-m-right_x-small"></lightning-icon>
+                                        <span>
+                                            <span class="picker-title slds-show">{t.name}</span>
+                                            <span class="sub-text slds-text-color_weak slds-show">{t.vendor}</span>
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="slds-icon_container slds-visual-picker__text-check">
+                                    <lightning-icon icon-name="utility:check" size="x-small" variant="inverse" alternative-text="Selected"></lightning-icon>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </fieldset>
+
+        <!-- Setup Guide (Lightning Accordion) -->
+        <div class="slds-box slds-box_x-small slds-theme_shade slds-var-m-bottom_medium">
+            <lightning-accordion allow-multiple-sections-open active-section-name={activeGuideSections} onsectiontoggle={handleGuideToggle}>
+                <lightning-accordion-section name="guide" label={guideSectionLabel}>
+                    <ol class="slds-list_ordered slds-var-p-left_small">
+                        <template for:each={steps} for:item="s">
+                            <li key={s.n} class="slds-var-m-bottom_small">
+                                <p class="step-title">{s.title}</p>
+                                <p class="sub-text slds-text-color_weak">{s.body}</p>
+                                <template lwc:if={s.hasLink}>
+                                    <p class="slds-var-m-top_xx-small">
+                                        <template lwc:if={isClaude}>
+                                            <a href="https://console.anthropic.com" target="_blank" rel="noopener noreferrer" class="slds-text-link sub-text">Open Anthropic Console</a>
+                                        </template>
+                                        <template lwc:elseif={isOpenai}>
+                                            <a href="https://platform.openai.com" target="_blank" rel="noopener noreferrer" class="slds-text-link sub-text">Open OpenAI Platform</a>
+                                        </template>
+                                        <template lwc:else>
+                                            <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" class="slds-text-link sub-text">Open Google AI Studio</a>
+                                        </template>
+                                    </p>
+                                </template>
+                                <template lwc:if={s.isLast}>
+                                    <p class="sub-text slds-text-color_weak slds-var-m-top_xx-small">
+                                        Copied it? Paste it into the API key field below.
+                                    </p>
+                                </template>
+                            </li>
+                        </template>
+                    </ol>
+                </lightning-accordion-section>
+            </lightning-accordion>
+        </div>
+
+        <!-- API Key -->
+        <div class="slds-grid slds-wrap slds-gutters">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-var-m-bottom_small">
+                <template lwc:if={showSavedKey}>
+                    <div class="slds-form-element">
+                        <span class="field-label slds-grid slds-grid_vertical-align-center slds-var-m-bottom_xx-small">
+                            <abbr class="slds-required" title="required">*</abbr>
+                            <span>{apiKeyLabel}</span>
+                            <lightning-helptext content="The secret key is stored securely and never shown again." class="slds-var-m-left_xx-small"></lightning-helptext>
+                        </span>
+                        <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light" role="status">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:success" variant="success" size="small" alternative-text="Saved"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <p class="body-text">
+                                    <strong>Key saved ••••</strong>
+                                    <template lwc:if={savedText}>
+                                        <span class="sub-text slds-text-color_weak slds-var-m-left_xx-small">{savedText}</span>
+                                    </template>
+                                </p>
+                            </div>
+                            <div class="slds-var-m-left_small">
+                                <lightning-button label="Replace key" onclick={handleReplace}></lightning-button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:if={showKeyInput}>
+                    <div class="slds-grid slds-grid_vertical-align-end">
+                        <div class="slds-col slds-grow">
+                            <lightning-input
+                                data-id="apikey"
+                                type={keyType}
+                                label={apiKeyLabel}
+                                value={apiKey}
+                                placeholder={keyPlaceholder}
+                                min-length="10"
+                                message-when-too-short="Enter a valid key. Keys are at least 10 characters."
+                                field-level-help="Paste the secret key exactly as it was shown in the console. It is stored securely and never shown again."
+                                autocomplete="off"
+                                required
+                                onchange={handleKey}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-no-flex slds-var-m-left_x-small">
+                            <lightning-button-icon
+                                icon-name={showKeyIcon}
+                                alternative-text={showKeyText}
+                                title={showKeyText}
+                                variant="border-filled"
+                                onclick={toggleShowKey}>
+                            </lightning-button-icon>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>

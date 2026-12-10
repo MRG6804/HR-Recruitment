@@ -1,0 +1,126 @@
+<template>
+    <div class="page slds-var-p-around_medium">
+
+        <!-- Loading -->
+        <template lwc:if={isLoading}>
+            <lightning-card class="slds-var-m-bottom_medium">
+                <div class="slds-is-relative state-box slds-var-p-around_xx-large">
+                    <lightning-spinner alternative-text="Loading HR360 setup" size="medium"></lightning-spinner>
+                </div>
+            </lightning-card>
+        </template>
+
+        <!-- Page error -->
+        <template lwc:if={isError}>
+            <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light slds-var-m-bottom_medium" role="alert">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="utility:error" variant="error" size="small" alternative-text="Error"></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-text-heading_small">We couldn't load your setup</h2>
+                    <p class="body-text">{errorMessage}</p>
+                    <p class="meta-text slds-text-color_weak slds-var-m-top_xx-small">
+                        Your saved configuration has not been changed. Try again, and if it keeps failing, share this message with your administrator.
+                    </p>
+                </div>
+                <div class="slds-var-m-left_medium">
+                    <lightning-button label="Retry" onclick={handleRetry}></lightning-button>
+                </div>
+            </div>
+        </template>
+
+        <!-- Main -->
+        <template lwc:if={isMain}>
+            <template lwc:if={showBanner}>
+                <div class="slds-scoped-notification slds-media slds-media_center slds-theme_success slds-var-m-bottom_medium" role="status">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:success" size="x-small" variant="inverse" alternative-text="Saved"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p class="body-text">{bannerMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Stepper -->
+            <lightning-card class="slds-var-m-bottom_medium">
+                <div class="slds-var-p-horizontal_medium slds-var-p-vertical_small">
+                    <lightning-progress-indicator current-step={currentStep} type="path">
+                        <lightning-progress-step label="1. AI Provider" value="ai" onclick={goAi}></lightning-progress-step>
+                        <lightning-progress-step label="2. Candidate Exam Site" value="site" onclick={goSite}></lightning-progress-step>
+                    </lightning-progress-indicator>
+                </div>
+            </lightning-card>
+
+            <!-- Configuration Tabs + Shared Per-Tab Save/Cancel Footer -->
+            <lightning-card>
+                <div class="slds-tabs_default">
+                    <ul class="slds-tabs_default__nav tab-nav" role="tablist">
+                        <li class={aiTabClass} role="presentation">
+                            <a class="slds-tabs_default__link tab-link" role="tab" tabindex="0" aria-selected={isAiTab} onclick={goAi} onkeydown={handleAiKeydown}>
+                                <span class="tab-label slds-var-m-right_x-small">1. AI Configuration</span>
+                                <lightning-badge label={aiBadgeText} class={aiBadgeClass}></lightning-badge>
+                            </a>
+                        </li>
+                        <li class={siteTabClass} role="presentation">
+                            <a class="slds-tabs_default__link tab-link" role="tab" tabindex="0" aria-selected={isSiteTab} onclick={goSite} onkeydown={handleSiteKeydown}>
+                                <span class="tab-label slds-var-m-right_x-small">2. Exam Site Configuration</span>
+                                <lightning-badge label={siteBadgeText} class={siteBadgeClass}></lightning-badge>
+                            </a>
+                        </li>
+                        <li class="tab-status slds-var-p-horizontal_medium" role="presentation">
+                            <template lwc:if={dirty}>
+                                <lightning-badge label="Unsaved changes" class="slds-theme_warning slds-var-m-right_x-small"></lightning-badge>
+                            </template>
+                            <lightning-badge label={overallLabel} class={overallBadgeClass}></lightning-badge>
+                            <span class="meta-text slds-text-color_weak slds-var-m-left_small">{lastSavedText}</span>
+                        </li>
+                    </ul>
+                    <div class={aiPanelClass} role="tabpanel">
+                        <c-hr360-ai-config
+                            provider={ai.provider}
+                            api-key={ai.apiKey}
+                            key-saved={keySaved}
+                            replacing-key={replacingKey}
+                            saved-by={server.lastSavedBy}
+                            saved-on={server.lastSavedOn}
+                            onaichange={handleAiChange}>
+                        </c-hr360-ai-config>
+                    </div>
+                    <div class={sitePanelClass} role="tabpanel">
+                        <c-hr360-site-config
+                            site-type={site.siteType}
+                            site-id={site.siteId}
+                            path={site.path}
+                            final-url={finalUrl}
+                            onsitechange={handleSiteChange}>
+                        </c-hr360-site-config>
+                    </div>
+                </div>
+
+                <template lwc:if={saveError}>
+                    <div class="slds-var-p-horizontal_medium slds-var-p-bottom_small">
+                        <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light" role="alert">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:error" variant="error" size="small" alternative-text="Error"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <p class="body-text slds-text-color_error">{saveError}</p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <div slot="footer" class="slds-grid slds-grid_align-end slds-grid_vertical-align-center slds-wrap">
+                    <template lwc:if={currentTabIncomplete}>
+                        <span class="meta-text slds-text-color_weak slds-var-m-right_small">
+                            {incompleteMessage}
+                        </span>
+                    </template>
+                    <lightning-button label="Cancel" onclick={handleCancel} disabled={cancelDisabled}></lightning-button>
+                    <lightning-button class="slds-var-m-left_x-small" variant="brand" label="Save configuration" onclick={handleSave} disabled={saveDisabled}></lightning-button>
+                </div>
+            </lightning-card>
+        </template>
+    </div>
+</template>

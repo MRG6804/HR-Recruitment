@@ -1,0 +1,43 @@
+:host {
+    display: block;
+    --lwc-fontSize3: 0.9375rem;
+    --lwc-fontSize4: 1rem;
+    --lwc-fontSize5: 1.0625rem;
+    --sds-c-accordion-heading-font-size: 1rem;
+}
+.body-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+.sub-text {
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.field-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.step-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+.picker-full {
+    width: 100%;
+}
+.picker-label {
+    display: block;
+    width: 100%;
+}
+.picker-figure {
+    width: 100%;
+    height: auto;
+    min-height: 4.5rem;
+    text-align: left;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0.875rem 1.125rem;
+}
+.picker-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
