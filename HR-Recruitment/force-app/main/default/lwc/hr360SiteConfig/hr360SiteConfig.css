@@ -1,0 +1,65 @@
+:host {
+    display: block;
+    --lwc-fontSize3: 0.9375rem;
+    --lwc-fontSize4: 1rem;
+    --lwc-fontSize5: 1.0625rem;
+    --sds-c-accordion-heading-font-size: 1rem;
+}
+.body-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+.sub-text {
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.field-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.step-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+.picker-full {
+    width: 100%;
+}
+.picker-label {
+    display: block;
+    width: 100%;
+}
+.slds-visual-picker.picker-full .picker-figure {
+    width: 100%;
+    height: auto;
+    min-height: 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0.875rem 1.25rem;
+}
+.picker-figure .site-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+}
+.site-logo {
+    height: 2.5rem;
+    width: auto;
+    max-width: 7.5rem;
+    object-fit: contain;
+    flex: none;
+    border-radius: 0.25rem;
+}
+.picker-title {
+    font-size: 1.1875rem;
+    font-weight: 700;
+}
+.loading-box {
+    min-height: 4rem;
+}
+.url-wrap {
+    word-break: break-all;
+}
