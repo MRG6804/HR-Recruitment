@@ -1,8 +1,10 @@
 import { LightningElement, api } from 'lwc';
+import PROVIDER_ICONS from '@salesforce/resourceUrl/HR360ProviderIcons';
 
 const PROVIDERS = [
     {
         id: 'claude', name: 'Claude', vendor: 'Anthropic', consoleName: 'Anthropic Console',
+        iconFile: 'claude.svg',
         placeholder: 'sk-ant-api03-\u2026',
         steps: [
             ['Sign in to the Anthropic Console', 'Use the account that owns your organisation\u2019s billing.'],
@@ -14,6 +16,7 @@ const PROVIDERS = [
     },
     {
         id: 'openai', name: 'ChatGPT', vendor: 'OpenAI', consoleName: 'OpenAI Platform',
+        iconFile: 'openai.svg',
         placeholder: 'sk-proj-\u2026',
         steps: [
             ['Sign in to the OpenAI Platform', 'Use the account that owns your organisation\u2019s billing.'],
@@ -25,6 +28,7 @@ const PROVIDERS = [
     },
     {
         id: 'gemini', name: 'Gemini', vendor: 'Google', consoleName: 'Google AI Studio',
+        iconFile: 'gemini.svg',
         placeholder: 'AIza\u2026',
         steps: [
             ['Open Google AI Studio', 'Sign in with the Google account your organisation uses.'],
@@ -51,6 +55,7 @@ export default class Hr360AiConfig extends LightningElement {
     get tiles() {
         return PROVIDERS.map((p) => ({
             ...p,
+            iconUrl: PROVIDER_ICONS + '/' + p.iconFile,
             inputId: 'provider-' + p.id,
             isSelected: p.id === this.provider
         }));

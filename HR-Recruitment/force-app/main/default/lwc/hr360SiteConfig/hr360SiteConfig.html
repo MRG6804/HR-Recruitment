@@ -18,7 +18,10 @@
                             <input type="radio" id={t.inputId} value={t.id} name="site-type" checked={t.isSelected} onchange={handleType} />
                             <label for={t.inputId} class="picker-label">
                                 <span class="slds-visual-picker__figure slds-visual-picker__text picker-figure">
-                                    <span class="picker-title slds-show">{t.name}</span>
+                                    <span class="site-row">
+                                        <img src={t.iconUrl} alt={t.name} class="site-logo slds-var-m-right_small" />
+                                        <span class="picker-title">{t.name}</span>
+                                    </span>
                                 </span>
                                 <span class="slds-icon_container slds-visual-picker__text-check">
                                     <lightning-icon icon-name="utility:check" size="x-small" variant="inverse" alternative-text="Selected"></lightning-icon>

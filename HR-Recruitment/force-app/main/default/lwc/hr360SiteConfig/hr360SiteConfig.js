@@ -1,9 +1,10 @@
 import { LightningElement, api } from 'lwc';
 import getSites from '@salesforce/apex/HR360SetupController.getSites';
+import PROVIDER_ICONS from '@salesforce/resourceUrl/HR360ProviderIcons';
 
 const TYPES = {
     exp: {
-        id: 'exp', name: 'Experience Cloud site', lower: 'Experience Cloud',
+        id: 'exp', name: 'Experience Cloud site', lower: 'Experience Cloud', iconFile: 'experiencecloud.svg',
         steps: [
             ['Create or pick a site', 'In Digital Experiences, open All Sites and choose the site for candidates.'],
             ['Add the HR360 exam component to a page', 'Use Experience Builder and drag the exam component onto a new page.'],
@@ -14,7 +15,7 @@ const TYPES = {
         ]
     },
     sf: {
-        id: 'sf', name: 'Salesforce Site', lower: 'Salesforce',
+        id: 'sf', name: 'Salesforce Site', lower: 'Salesforce', iconFile: 'salesforce.svg',
         steps: [
             ['Open Setup \u2192 Sites', 'Register a domain if your org has not done so yet.'],
             ['Create the site', 'Pick a name and set the active site home page.'],
@@ -94,6 +95,7 @@ export default class Hr360SiteConfig extends LightningElement {
     get typeTiles() {
         return Object.values(TYPES).map((t) => ({
             ...t,
+            iconUrl: PROVIDER_ICONS + '/' + t.iconFile,
             inputId: 'sitetype-' + t.id,
             isSelected: t.id === this._siteType
         }));

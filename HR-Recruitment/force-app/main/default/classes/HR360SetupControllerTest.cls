@@ -48,15 +48,16 @@ private class HR360SetupControllerTest {
         System.assertEquals(true, both.isConfigured);
         System.assertEquals('https://example.my.site.com/HR360Portal/s/exampage', both.finalUrl);
 
-        ExpCloud_Site_Config__c exp = ExpCloud_Site_Config__c.getOrgDefaults();
-        System.assertEquals('0DB000000000001', exp.Site_Id__c);
-        System.assertEquals('HR360 Portal', exp.Site_Name__c);
-        System.assertEquals('https://example.my.site.com/HR360Portal/s', exp.Site_Base_URL__c);
-        System.assertEquals('/exampage', exp.Exam_Page_Path__c);
-        System.assertEquals('https://example.my.site.com/HR360Portal/s/exampage', exp.Final_Exam_URL__c);
-        System.assertEquals(true, exp.Is_Configured__c);
-        System.assertEquals(UserInfo.getName(), exp.Last_Saved_By__c);
-        System.assertNotEquals(null, exp.Last_Saved_On__c);
+        Exam_Site_Config__c siteCfg = Exam_Site_Config__c.getOrgDefaults();
+        System.assertEquals('exp', siteCfg.Site_Type__c);
+        System.assertEquals('0DB000000000001', siteCfg.Site_Id__c);
+        System.assertEquals('HR360 Portal', siteCfg.Site_Name__c);
+        System.assertEquals('https://example.my.site.com/HR360Portal/s', siteCfg.Site_Base_URL__c);
+        System.assertEquals('/exampage', siteCfg.Exam_Page_Path__c);
+        System.assertEquals('https://example.my.site.com/HR360Portal/s/exampage', siteCfg.Final_Exam_URL__c);
+        System.assertEquals(true, siteCfg.Is_Configured__c);
+        System.assertEquals(UserInfo.getName(), siteCfg.Last_Saved_By__c);
+        System.assertNotEquals(null, siteCfg.Last_Saved_On__c);
     }
 
     @IsTest
@@ -73,38 +74,41 @@ private class HR360SetupControllerTest {
         System.assertEquals('exp', saved.siteType);
         System.assertEquals('/exampage', saved.path);
         System.assertEquals('https://example.my.site.com/hr360-candidates/exampage',
-            ExpCloud_Site_Config__c.getOrgDefaults().Final_Exam_URL__c);
+            Exam_Site_Config__c.getOrgDefaults().Final_Exam_URL__c);
     }
 
     @IsTest
-    static void switchingSiteTypeTurnsOffTheOtherConfig() {
+    static void switchingSiteTypeUpdatesTheSingleConfigRecord() {
         HR360SiteService.testSites = new List<HR360SiteService.SiteOption>{
             site('0DM000000000001', 'HR360 Exam', 'https://example.my.salesforce-sites.com', '/ExamPage')
         };
 
         HR360SetupController.saveConfig(request('openai', 'sk-proj-1234567890', 'exp'));
+        Id recordId = Exam_Site_Config__c.getOrgDefaults().Id;
+
         HR360SetupController.SetupState s =
             HR360SetupController.saveConfig(request('openai', null, 'sf'));
 
         System.assertEquals('sf', s.siteType);
         System.assertEquals(true, s.isConfigured);
-        System.assertEquals(false, ExpCloud_Site_Config__c.getOrgDefaults().Is_Configured__c);
 
-        SFSite_Config__c sf = SFSite_Config__c.getOrgDefaults();
-        System.assertEquals('0DM000000000001', sf.Site_Id__c);
-        System.assertEquals('HR360 Exam', sf.Site_Name__c);
-        System.assertEquals('https://example.my.salesforce-sites.com', sf.Site_Base_URL__c);
-        System.assertEquals('/exampage', sf.Exam_Page_Path__c);
-        System.assertEquals('https://example.my.salesforce-sites.com/exampage', sf.Final_Exam_URL__c);
-        System.assertEquals(true, sf.Is_Configured__c);
-        System.assertEquals(UserInfo.getName(), sf.Last_Saved_By__c);
-        System.assertNotEquals(null, sf.Last_Saved_On__c);
+        Exam_Site_Config__c siteCfg = Exam_Site_Config__c.getOrgDefaults();
+        System.assertEquals(recordId, siteCfg.Id);
+        System.assertEquals('sf', siteCfg.Site_Type__c);
+        System.assertEquals('0DM000000000001', siteCfg.Site_Id__c);
+        System.assertEquals('HR360 Exam', siteCfg.Site_Name__c);
+        System.assertEquals('https://example.my.salesforce-sites.com', siteCfg.Site_Base_URL__c);
+        System.assertEquals('/exampage', siteCfg.Exam_Page_Path__c);
+        System.assertEquals('https://example.my.salesforce-sites.com/exampage', siteCfg.Final_Exam_URL__c);
+        System.assertEquals(true, siteCfg.Is_Configured__c);
+        System.assertEquals(UserInfo.getName(), siteCfg.Last_Saved_By__c);
+        System.assertNotEquals(null, siteCfg.Last_Saved_On__c);
 
         HR360SetupController.SetupState backToExp =
             HR360SetupController.saveSiteConfig('exp', '0DM000000000001', '/exampage');
         System.assertEquals('exp', backToExp.siteType);
-        System.assertEquals(true, ExpCloud_Site_Config__c.getOrgDefaults().Is_Configured__c);
-        System.assertEquals(false, SFSite_Config__c.getOrgDefaults().Is_Configured__c);
+        System.assertEquals('exp', Exam_Site_Config__c.getOrgDefaults().Site_Type__c);
+        System.assertEquals(true, Exam_Site_Config__c.getOrgDefaults().Is_Configured__c);
     }
 
     @IsTest

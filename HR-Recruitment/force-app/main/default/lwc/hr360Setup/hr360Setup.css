@@ -20,19 +20,20 @@
     min-height: 10rem;
 }
 .tab-nav {
-    align-items: center;
-    flex-wrap: wrap;
+    display: flex;
+    width: 100%;
+}
+.tab-item {
+    flex: 1 1 50%;
+    text-align: center;
 }
 .tab-link {
     display: flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
 }
 .tab-label {
     font-size: 0.9375rem;
     font-weight: 600;
-}
-.tab-status {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
 }

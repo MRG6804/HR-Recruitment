@@ -1,7 +1,7 @@
 /**
  * HR360SetupController
- * Reads and writes the three hierarchy custom settings:
- *   AI_Config__c, ExpCloud_Site_Config__c, SFSite_Config__c (org-wide defaults).
+ * Reads and writes the two hierarchy custom settings:
+ *   AI_Config__c, Exam_Site_Config__c (org-wide defaults).
  */
 public with sharing class HR360SetupController {
 
@@ -48,32 +48,20 @@ public with sharing class HR360SetupController {
         Datetime latest = ai.Last_Saved_On__c;
         state.lastSavedBy = ai.Last_Saved_By__c;
 
-        // Exactly one site type is "configured" at a time; the other is switched off on save.
-        ExpCloud_Site_Config__c exp = ExpCloud_Site_Config__c.getOrgDefaults();
-        SFSite_Config__c sf = SFSite_Config__c.getOrgDefaults();
-        if (exp.Is_Configured__c == true) {
-            state.siteType = HR360SiteService.TYPE_EXP;
-            state.siteId = exp.Site_Id__c;
-            state.siteName = exp.Site_Name__c;
-            state.baseUrl = exp.Site_Base_URL__c;
-            state.path = exp.Exam_Page_Path__c;
-            state.finalUrl = exp.Final_Exam_URL__c;
+        Exam_Site_Config__c siteCfg = Exam_Site_Config__c.getOrgDefaults();
+        if (siteCfg.Is_Configured__c == true) {
+            state.siteType = HR360SiteService.isValidType(siteCfg.Site_Type__c)
+                ? siteCfg.Site_Type__c
+                : HR360SiteService.TYPE_EXP;
+            state.siteId = siteCfg.Site_Id__c;
+            state.siteName = siteCfg.Site_Name__c;
+            state.baseUrl = siteCfg.Site_Base_URL__c;
+            state.path = siteCfg.Exam_Page_Path__c;
+            state.finalUrl = siteCfg.Final_Exam_URL__c;
             state.siteConfigured = true;
-            if (exp.Last_Saved_On__c != null && (latest == null || exp.Last_Saved_On__c > latest)) {
-                latest = exp.Last_Saved_On__c;
-                state.lastSavedBy = exp.Last_Saved_By__c;
-            }
-        } else if (sf.Is_Configured__c == true) {
-            state.siteType = HR360SiteService.TYPE_SF;
-            state.siteId = sf.Site_Id__c;
-            state.siteName = sf.Site_Name__c;
-            state.baseUrl = sf.Site_Base_URL__c;
-            state.path = sf.Exam_Page_Path__c;
-            state.finalUrl = sf.Final_Exam_URL__c;
-            state.siteConfigured = true;
-            if (sf.Last_Saved_On__c != null && (latest == null || sf.Last_Saved_On__c > latest)) {
-                latest = sf.Last_Saved_On__c;
-                state.lastSavedBy = sf.Last_Saved_By__c;
+            if (siteCfg.Last_Saved_On__c != null && (latest == null || siteCfg.Last_Saved_On__c > latest)) {
+                latest = siteCfg.Last_Saved_On__c;
+                state.lastSavedBy = siteCfg.Last_Saved_By__c;
             }
         }
         state.lastSavedOn = latest;
@@ -162,37 +150,16 @@ public with sharing class HR360SetupController {
         }
 
         String finalUrl = HR360SiteService.buildUrl(site.baseUrl, examPath);
-        ExpCloud_Site_Config__c exp = ExpCloud_Site_Config__c.getOrgDefaults();
-        SFSite_Config__c sf = SFSite_Config__c.getOrgDefaults();
-
-        if (siteType == HR360SiteService.TYPE_EXP) {
-            exp.Site_Id__c = site.id;
-            exp.Site_Name__c = site.name;
-            exp.Site_Base_URL__c = site.baseUrl;
-            exp.Exam_Page_Path__c = examPath;
-            exp.Final_Exam_URL__c = finalUrl;
-            exp.Is_Configured__c = true;
-            exp.Last_Saved_By__c = savedBy;
-            exp.Last_Saved_On__c = now;
-            upsert exp;
-            if (sf.Id != null && sf.Is_Configured__c == true) {
-                sf.Is_Configured__c = false;
-                update sf;
-            }
-        } else {
-            sf.Site_Id__c = site.id;
-            sf.Site_Name__c = site.name;
-            sf.Site_Base_URL__c = site.baseUrl;
-            sf.Exam_Page_Path__c = examPath;
-            sf.Final_Exam_URL__c = finalUrl;
-            sf.Is_Configured__c = true;
-            sf.Last_Saved_By__c = savedBy;
-            sf.Last_Saved_On__c = now;
-            upsert sf;
-            if (exp.Id != null && exp.Is_Configured__c == true) {
-                exp.Is_Configured__c = false;
-                update exp;
-            }
-        }
+        Exam_Site_Config__c siteCfg = Exam_Site_Config__c.getOrgDefaults();
+        siteCfg.Site_Type__c = siteType;
+        siteCfg.Site_Id__c = site.id;
+        siteCfg.Site_Name__c = site.name;
+        siteCfg.Site_Base_URL__c = site.baseUrl;
+        siteCfg.Exam_Page_Path__c = examPath;
+        siteCfg.Final_Exam_URL__c = finalUrl;
+        siteCfg.Is_Configured__c = true;
+        siteCfg.Last_Saved_By__c = savedBy;
+        siteCfg.Last_Saved_On__c = now;
+        upsert siteCfg;
     }
 }

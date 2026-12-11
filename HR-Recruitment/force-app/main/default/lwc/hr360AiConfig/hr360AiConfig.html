@@ -14,9 +14,9 @@
                             <input type="radio" id={t.inputId} value={t.id} name="ai-provider" checked={t.isSelected} onchange={handleProvider} />
                             <label for={t.inputId} class="picker-label">
                                 <span class="slds-visual-picker__figure slds-visual-picker__text picker-figure">
-                                    <span class="slds-grid slds-grid_vertical-align-center">
-                                        <lightning-icon icon-name="utility:einstein" size="small" alternative-text={t.name} class="slds-var-m-right_x-small"></lightning-icon>
-                                        <span>
+                                    <span class="provider-row">
+                                        <img src={t.iconUrl} alt={t.name} class="provider-icon slds-var-m-right_x-small" />
+                                        <span class="provider-text">
                                             <span class="picker-title slds-show">{t.name}</span>
                                             <span class="sub-text slds-text-color_weak slds-show">{t.vendor}</span>
                                         </span>

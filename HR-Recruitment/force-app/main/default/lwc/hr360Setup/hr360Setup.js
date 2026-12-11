@@ -27,8 +27,6 @@ export default class Hr360Setup extends LightningElement {
     aiDirty = false;
     siteDirty = false;
     saving = false;
-    showBanner = false;
-    bannerMessage = '';
 
     connectedCallback() {
         this.load();
@@ -134,20 +132,17 @@ export default class Hr360Setup extends LightningElement {
     // ---------- tabs ----------
     get isAiTab() { return this.tab === 'ai'; }
     get isSiteTab() { return this.tab === 'site'; }
-    get currentStep() { return this.tab; }
-    get aiTabClass() { return 'slds-tabs_default__item' + (this.isAiTab ? ' slds-is-active' : ''); }
-    get siteTabClass() { return 'slds-tabs_default__item' + (this.isSiteTab ? ' slds-is-active' : ''); }
+    get aiTabClass() { return 'slds-tabs_default__item tab-item' + (this.isAiTab ? ' slds-is-active' : ''); }
+    get siteTabClass() { return 'slds-tabs_default__item tab-item' + (this.isSiteTab ? ' slds-is-active' : ''); }
     get aiPanelClass() { return 'slds-tabs_default__content ' + (this.isAiTab ? 'slds-show' : 'slds-hide'); }
     get sitePanelClass() { return 'slds-tabs_default__content ' + (this.isSiteTab ? 'slds-show' : 'slds-hide'); }
     goAi() {
         this.tab = 'ai';
         this.saveError = '';
-        this.showBanner = false;
     }
     goSite() {
         this.tab = 'site';
         this.saveError = '';
-        this.showBanner = false;
     }
     handleAiKeydown(event) {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -170,7 +165,6 @@ export default class Hr360Setup extends LightningElement {
 
     // ---------- child events ----------
     markDirty(kind) {
-        this.showBanner = false;
         this.saveError = '';
         if (kind === 'ai') this.aiDirty = true;
         else this.siteDirty = true;
@@ -213,10 +207,6 @@ export default class Hr360Setup extends LightningElement {
                 });
                 this.server = state;
                 this.resetAiFromServer(state);
-                this.bannerMessage = state.isConfigured
-                    ? 'Configuration saved. Exam links and AI scoring are now active.'
-                    : 'AI configuration saved. Complete Exam Site Configuration to activate exam links.';
-                this.showBanner = true;
                 this.dispatchEvent(new ShowToastEvent({ title: 'AI configuration saved', variant: 'success' }));
             } else {
                 const state = await saveSiteConfig({
@@ -226,10 +216,6 @@ export default class Hr360Setup extends LightningElement {
                 });
                 this.server = state;
                 this.resetSiteFromServer(state);
-                this.bannerMessage = state.isConfigured
-                    ? 'Configuration saved. Exam links and AI scoring are now active.'
-                    : 'Exam site configuration saved. Complete AI Configuration to activate AI scoring.';
-                this.showBanner = true;
                 this.dispatchEvent(new ShowToastEvent({ title: 'Exam site configuration saved', variant: 'success' }));
             }
         } catch (e) {
@@ -240,7 +226,6 @@ export default class Hr360Setup extends LightningElement {
     }
 
     handleCancel() {
-        this.showBanner = false;
         this.saveError = '';
         if (this.isAiTab) {
             this.resetAiFromServer(this.server);
