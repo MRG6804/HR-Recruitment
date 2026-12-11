@@ -3,7 +3,7 @@
     <fullName>Model__c</fullName>
     <externalId>false</externalId>
     <label>Model</label>
-    <length>50</length>
+    <length>150</length>
     <required>false</required>
     <trackTrending>false</trackTrending>
     <type>Text</type>

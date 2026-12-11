@@ -1,7 +1,7 @@
 /**
  * HR360SetupController
- * Reads and writes the two hierarchy custom settings:
- *   AI_Config__c, Exam_Site_Config__c (org-wide defaults).
+ * Reads and writes the two custom settings:
+ *   AI_Config__c (List), Exam_Site_Config__c (Hierarchy org-wide defaults).
  */
 public with sharing class HR360SetupController {
 
@@ -37,16 +37,28 @@ public with sharing class HR360SetupController {
         throw e;
     }
 
+    private static AI_Config__c getConfiguredAi() {
+        for (AI_Config__c row : AI_Config__c.getAll().values()) {
+            if (row.Is_Configured__c == true) {
+                return row;
+            }
+        }
+        return null;
+    }
+
     @AuraEnabled
     public static SetupState getSetup() {
         SetupState state = new SetupState();
 
-        AI_Config__c ai = AI_Config__c.getOrgDefaults();
-        state.provider = ai.Provider__c;
-        state.keySaved = String.isNotBlank(ai.API_Key__c);
-        state.aiConfigured = ai.Is_Configured__c == true;
-        Datetime latest = ai.Last_Saved_On__c;
-        state.lastSavedBy = ai.Last_Saved_By__c;
+        AI_Config__c ai = getConfiguredAi();
+        Datetime latest = null;
+        if (ai != null) {
+            state.provider = String.isNotBlank(ai.Provider__c) ? ai.Provider__c : ai.Name;
+            state.keySaved = String.isNotBlank(ai.API_Key__c);
+            state.aiConfigured = true;
+            latest = ai.Last_Saved_On__c;
+            state.lastSavedBy = ai.Last_Saved_By__c;
+        }
 
         Exam_Site_Config__c siteCfg = Exam_Site_Config__c.getOrgDefaults();
         if (siteCfg.Is_Configured__c == true) {
@@ -116,9 +128,14 @@ public with sharing class HR360SetupController {
             fail('Choose a provider.');
         }
 
-        AI_Config__c ai = AI_Config__c.getOrgDefaults();
+        Map<String, AI_Config__c> allAi = AI_Config__c.getAll();
+        AI_Config__c ai = allAi.get(provider);
+        if (ai == null) {
+            fail('AI configuration record not found for "' + provider + '". Run HR360PostInstall first.');
+        }
+
         String newKey = String.isBlank(apiKey) ? null : apiKey.trim();
-        Boolean keptKey = ai.Provider__c == provider && String.isNotBlank(ai.API_Key__c);
+        Boolean keptKey = String.isNotBlank(ai.API_Key__c);
         if (newKey == null && !keptKey) {
             fail('Enter the API key for the selected provider.');
         }
@@ -133,7 +150,15 @@ public with sharing class HR360SetupController {
         ai.Is_Configured__c = true;
         ai.Last_Saved_By__c = savedBy;
         ai.Last_Saved_On__c = now;
-        upsert ai;
+
+        List<AI_Config__c> toUpdate = new List<AI_Config__c>{ ai };
+        for (AI_Config__c other : allAi.values()) {
+            if (other.Name != provider && other.Is_Configured__c == true) {
+                other.Is_Configured__c = false;
+                toUpdate.add(other);
+            }
+        }
+        update toUpdate;
     }
 
     private static void saveSite(String siteType, String siteId, String path, Datetime now, String savedBy) {

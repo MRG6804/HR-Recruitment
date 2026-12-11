@@ -1,6 +1,11 @@
 @IsTest
 private class HR360SetupControllerTest {
 
+    @TestSetup
+    static void seedPostInstallRecords() {
+        Test.testInstall(new HR360PostInstall(), null);
+    }
+
     private static HR360SiteService.SiteOption site(String siteId, String name, String baseUrl, String defaultPath) {
         HR360SiteService.SiteOption s = new HR360SiteService.SiteOption();
         s.id = siteId;
@@ -34,8 +39,10 @@ private class HR360SetupControllerTest {
         System.assertEquals(true, aiOnly.keySaved);
         System.assertEquals('claude', aiOnly.provider);
 
-        AI_Config__c ai = AI_Config__c.getOrgDefaults();
+        AI_Config__c ai = AI_Config__c.getInstance('claude');
+        System.assertNotEquals(null, ai);
         System.assertEquals('claude', ai.Provider__c);
+        System.assertEquals('claude-haiku-5-5', ai.Model__c);
         System.assertEquals('sk-ant-1234567890', ai.API_Key__c);
         System.assertEquals(true, ai.Is_Configured__c);
         System.assertEquals(UserInfo.getName(), ai.Last_Saved_By__c);
@@ -160,5 +167,37 @@ private class HR360SetupControllerTest {
         System.assertEquals('https://example.my.site.com/hr360/s',
             HR360SiteService.fromLoginUrl('https://example.my.site.com/hr360/s/login?ec=302'));
         System.assertEquals(null, HR360SiteService.fromLoginUrl(null));
+    }
+
+    @IsTest
+    static void switchingProviderSwitchesConfiguredRowAndKeepsPostInstallModel() {
+        HR360SetupController.saveAiConfig('claude', 'sk-ant-1234567890');
+        HR360SetupController.saveAiConfig('openai', 'sk-proj-1234567890');
+
+        AI_Config__c claude = AI_Config__c.getInstance('claude');
+        AI_Config__c openai = AI_Config__c.getInstance('openai');
+        System.assertEquals(false, claude.Is_Configured__c);
+        System.assertEquals('claude', claude.Provider__c);
+        System.assertEquals('claude-haiku-5-5', claude.Model__c);
+        System.assertEquals(true, openai.Is_Configured__c);
+        System.assertEquals('openai', openai.Provider__c);
+        System.assertEquals('gpt-6-astra', openai.Model__c);
+
+        // Existing row with blank Provider__c still gets Provider__c set on update without touching Model__c
+        openai.Provider__c = null;
+        openai.Model__c = null;
+        update openai;
+        HR360SetupController.saveAiConfig('openai', null);
+        AI_Config__c reloaded = AI_Config__c.getInstance('openai');
+        System.assertEquals('openai', reloaded.Provider__c);
+        System.assertEquals(null, reloaded.Model__c);
+
+        delete reloaded;
+        try {
+            HR360SetupController.saveAiConfig('openai', 'sk-proj-1234567890');
+            System.assert(false, 'Expected missing record error');
+        } catch (AuraHandledException e) {
+            System.assertNotEquals(null, e.getMessage());
+        }
     }
 }
