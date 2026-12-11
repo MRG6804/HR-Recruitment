@@ -14,6 +14,7 @@
   "sfdcLoginUrl": "https://login.salesforce.com",
   "sourceApiVersion": "68.0",
   "packageAliases": {
-    "Techwize HR360": "0Hofu000000GklFCAS"
+    "Techwize HR360": "0Hofu000000GklFCAS",
+    "Techwize HR360@0.1.0-1-feature/Object-Structure": "04tfu00000049pVAAQ"
   }
 }
