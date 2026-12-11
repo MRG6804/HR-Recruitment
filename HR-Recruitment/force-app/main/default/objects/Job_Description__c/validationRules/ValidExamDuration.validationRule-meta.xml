@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>ValidExamDuration</fullName>
-    <active>true</active>
-    <errorConditionFormula>AND(ISBLANK(Exam_Duration_In_Minutes__c),ISBLANK(Technology__c))</errorConditionFormula>
-    <errorMessage>Either Technology or Exam Duration (In Minutes) are blank. Please enter value in the fields.</errorMessage>
-</ValidationRule>
