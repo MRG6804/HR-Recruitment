@@ -1,4 +1,4 @@
-public without sharing class ProcessResumeController
+public without sharing class ProcessResumeController 
 {
     // Max resume size we hand to the browser as base64 (Apex sync heap is 6 MB: blob + base64 copy must fit)
     private static final Integer MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -203,7 +203,7 @@ public without sharing class ProcessResumeController
         String jobDescriptionText = formatJobDescription(jd);
         
         // Generate questions BEFORE DML (callout)
-        List<String> questions = GeminiQuestionService.generateQuestions(resumeText, numQuestions, jobDescriptionText);
+        List<String> questions = LLMQuestionService.generateQuestions(resumeText, numQuestions, jobDescriptionText);
         System.debug('questions generated: ' + questions);
         
         // NOW do DML operations AFTER all callouts are complete
@@ -385,7 +385,7 @@ public without sharing class ProcessResumeController
             
             // Format JD and generate new questions (callout BEFORE DML)
             String jobDescriptionText = formatJobDescription(jd);
-            List<String> newQuestions = GeminiQuestionService.generateQuestions(candidate.Techwize_HR360__Resume_Text__c, numQuestions, jobDescriptionText);
+            List<String> newQuestions = LLMQuestionService.generateQuestions(candidate.Techwize_HR360__Resume_Text__c, numQuestions, jobDescriptionText);
             
             saveGeneratedQuestions(candidateId, newQuestions);
             

@@ -1,7 +1,6 @@
 public with sharing class GeminiQuestionService
 {
-    private static final String BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
-    private static final String DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+    private static final String BASE_URL = LLM_Base_URL__mdt.getInstance('Gemini').Base_URL__c;
     private static final Integer MAX_RESUME_CHARS = 30000;
     private static final Integer MATCH_THRESHOLD = 50;
 
@@ -16,13 +15,18 @@ public with sharing class GeminiQuestionService
             numQuestions = 10;
         }
 
-        Techwize_HR360__LLM_Configuration__c cfg = Techwize_HR360__LLM_Configuration__c.getInstance();
-        if (cfg == null || String.isBlank(cfg.Techwize_HR360__API_Key__c))
+        List<AI_Config__c> cfg = [
+            SELECT Id, Name, Provider__c, Model__c, API_Key__c
+            FROM AI_Config__c
+            WHERE Provider__c = 'gemini'
+            LIMIT 1
+        ];
+        if (cfg.isEmpty() || cfg[0] == null || String.isBlank(cfg[0].API_Key__c))
         {
             throw new AuraHandledException('Gemini API key is not configured. Please contact your administrator.');
         }
-        String model = String.isNotBlank(cfg.Techwize_HR360__Model__c) ? cfg.Techwize_HR360__Model__c.trim() : DEFAULT_MODEL;
-        Decimal temperature = (cfg.Techwize_HR360__Temperature__c != null) ? cfg.Techwize_HR360__Temperature__c : 0.2;
+        String model = cfg[0].Model__c;
+        Decimal temperature = 0.2;
 
         String safeResume = resumeText.length() > MAX_RESUME_CHARS ? resumeText.substring(0, MAX_RESUME_CHARS) : resumeText;
 
@@ -47,7 +51,7 @@ public with sharing class GeminiQuestionService
         req.setEndpoint(BASE_URL + EncodingUtil.urlEncode(model, 'UTF-8') + ':generateContent');
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
-        req.setHeader('x-goog-api-key', cfg.Techwize_HR360__API_Key__c); // key in header, not in URL (keeps it out of logs)
+        req.setHeader('x-goog-api-key', cfg[0].API_Key__c); // key in header, not in URL (keeps it out of logs)
         req.setBody(JSON.serialize(body));
         req.setTimeout(120000);
 
